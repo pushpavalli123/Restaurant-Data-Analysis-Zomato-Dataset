@@ -1,0 +1,533 @@
+============================================================
+# Level-2
+
+============================================================
+# Task 1: Restaurant Ratings
+
+============================================================
+# Task 2: Cuisine Combination
+
+============================================================
+# Task 3: Geographic Analysis
+
+============================================================
+# Task 4: Restaurant Chains
+
+============================================================
+Cell 1 Code:
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+import seaborn as sns
+import warnings
+warnings.filterwarnings('ignore')
+
+
+plt.rcParams['figure.figsize'] = (10, 6)
+plt.rcParams['axes.titlesize'] = 14
+plt.rcParams['axes.labelsize'] = 12
+sns.set_theme(style='whitegrid')
+
+
+df = pd.read_csv(r"C:\Users\Harsha\Desktop\AP Livestock\Valli\Dataset cognifyz.csv", encoding='latin-1')
+
+print('Dataset Shape:', df.shape)
+print('\nColumns:', df.columns.tolist())
+print('\nFirst 3 rows:')
+df.head(3)
+
+Output:
+Dataset Shape: (9551, 21)
+
+Columns: ['ï»¿Restaurant ID', 'Restaurant Name', 'Country Code', 'City', 'Address', 'Locality', 'Locality Verbose', 'Longitude', 'Latitude', 'Cuisines', 'Average Cost for two', 'Currency', 'Has Table booking', 'Has Online delivery', 'Is delivering now', 'Switch to order menu', 'Price range', 'Aggregate rating', 'Rating color', 'Rating text', 'Votes']
+
+First 3 rows:
+
+   ï»¿Restaurant ID         Restaurant Name  Country Code              City  \
+0           6317637        Le Petit Souffle           162       Makati City   
+1           6304287        Izakaya Kikufuji           162       Makati City   
+2           6300002  Heat - Edsa Shangri-La           162  Mandaluyong City   
+
+                                             Address  \
+0  Third Floor, Century City Mall, Kalayaan Avenu...   
+1  Little Tokyo, 2277 Chino Roces Avenue, Legaspi...   
+2  Edsa Shangri-La, 1 Garden Way, Ortigas, Mandal...   
+
+                                     Locality  \
+0   Century City Mall, Poblacion, Makati City   
+1  Little Tokyo, Legaspi Village, Makati City   
+2  Edsa Shangri-La, Ortigas, Mandaluyong City   
+
+                                    Locality Verbose   Longitude   Latitude  \
+0  Century City Mall, Poblacion, Makati City, Mak...  121.027535  14.565443   
+1  Little Tokyo, Legaspi Village, Makati City, Ma...  121.014101  14.553708   
+2  Edsa Shangri-La, Ortigas, Mandaluyong City, Ma...  121.056831  14.581404   
+
+                           Cuisines  ...          Currency Has Table booking  \
+0        French, Japanese, Desserts  ...  Botswana Pula(P)               Yes   
+1                          Japanese  ...  Botswana Pula(P)               Yes   
+2  Seafood, Asian, Filipino, Indian  ...  Botswana Pula(P)               Yes   
+
+  Has Online delivery Is delivering now Switch to order menu Price range  \
+0                  No                No                   No           3   
+1                  No                No                   No           3   
+2                  No                No                   No           4   
+
+   Aggregate rating  Rating color Rating text Votes  
+0               4.8    Dark Green   Excellent   314  
+1               4.5    Dark Green   Excellent   591  
+2               4.4         Green   Very Good   270  
+
+[3 rows x 21 columns]
+
+============================================================
+Cell 2 Code:
+print('Dataset Info:')
+df.info()
+print('\nMissing Values:')
+print(df.isnull().sum())
+print('\nBasic Statistics:')
+df.describe()
+
+Output:
+Dataset Info:
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 9551 entries, 0 to 9550
+Data columns (total 21 columns):
+ #   Column                Non-Null Count  Dtype  
+---  ------                --------------  -----  
+ 0   ï»¿Restaurant ID      9551 non-null   int64  
+ 1   Restaurant Name       9551 non-null   object 
+ 2   Country Code          9551 non-null   int64  
+ 3   City                  9551 non-null   object 
+ 4   Address               9551 non-null   object 
+ 5   Locality              9551 non-null   object 
+ 6   Locality Verbose      9551 non-null   object 
+ 7   Longitude             9551 non-null   float64
+ 8   Latitude              9551 non-null   float64
+ 9   Cuisines              9542 non-null   object 
+ 10  Average Cost for two  9551 non-null   int64  
+ 11  Currency              9551 non-null   object 
+ 12  Has Table booking     9551 non-null   object 
+ 13  Has Online delivery   9551 non-null   object 
+ 14  Is delivering now     9551 non-null   object 
+ 15  Switch to order menu  9551 non-null   object 
+ 16  Price range           9551 non-null   int64  
+ 17  Aggregate rating      9551 non-null   float64
+ 18  Rating color          9551 non-null   object 
+ 19  Rating text           9551 non-null   object 
+ 20  Votes                 9551 non-null   int64  
+dtypes: float64(3), int64(5), object(13)
+memory usage: 1.5+ MB
+
+Missing Values:
+ï»¿Restaurant ID        0
+Restaurant Name         0
+Country Code            0
+City                    0
+Address                 0
+Locality                0
+Locality Verbose        0
+Longitude               0
+Latitude                0
+Cuisines                9
+Average Cost for two    0
+Currency                0
+Has Table booking       0
+Has Online delivery     0
+Is delivering now       0
+Switch to order menu    0
+Price range             0
+Aggregate rating        0
+Rating color            0
+Rating text             0
+Votes                   0
+dtype: int64
+
+Basic Statistics:
+
+       ï»¿Restaurant ID  Country Code    Longitude     Latitude  \
+count      9.551000e+03   9551.000000  9551.000000  9551.000000   
+mean       9.051128e+06     18.365616    64.126574    25.854381   
+std        8.791521e+06     56.750546    41.467058    11.007935   
+min        5.300000e+01      1.000000  -157.948486   -41.330428   
+25%        3.019625e+05      1.000000    77.081343    28.478713   
+50%        6.004089e+06      1.000000    77.191964    28.570469   
+75%        1.835229e+07      1.000000    77.282006    28.642758   
+max        1.850065e+07    216.000000   174.832089    55.976980   
+
+       Average Cost for two  Price range  Aggregate rating         Votes  
+count           9551.000000  9551.000000       9551.000000   9551.000000  
+mean            1199.210763     1.804837          2.666370    156.909748  
+std            16121.183073     0.905609          1.516378    430.169145  
+min                0.000000     1.000000          0.000000      0.000000  
+25%              250.000000     1.000000          2.500000      5.000000  
+50%              400.000000     2.000000          3.200000     31.000000  
+75%              700.000000     2.000000          3.700000    131.000000  
+max           800000.000000     4.000000          4.900000  10934.000000  
+
+============================================================
+Cell 3 Code:
+
+rated_df = df[df['Aggregate rating'] > 0].copy()
+
+# Rating distribution bins
+bins = [0, 1, 2, 3, 4, 5]
+labels_bins = ['0-1', '1-2', '2-3', '3-4', '4-5']
+rated_df['Rating Range'] = pd.cut(rated_df['Aggregate rating'], bins=bins, labels=labels_bins)
+rating_range_counts = rated_df['Rating Range'].value_counts().sort_index()
+
+most_common_range = rating_range_counts.idxmax()
+avg_votes = df['Votes'].mean()
+
+print('=== Rating Distribution ===')
+for rng, cnt in rating_range_counts.items():
+    print(f'{rng}: {cnt} restaurants')
+
+print(f'\nMost Common Rating Range: {most_common_range}')
+print(f'Average Number of Votes: {avg_votes:.2f}')
+
+# Visualization
+fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+# Histogram of ratings
+axes[0].hist(rated_df['Aggregate rating'], bins=20, color='#3498db',
+             edgecolor='white', linewidth=0.8)
+axes[0].axvline(rated_df['Aggregate rating'].mean(), color='#e74c3c',
+                linestyle='--', linewidth=2, label=f'Mean: {rated_df["Aggregate rating"].mean():.2f}')
+axes[0].axvline(rated_df['Aggregate rating'].median(), color='#2ecc71',
+                linestyle='--', linewidth=2, label=f'Median: {rated_df["Aggregate rating"].median():.2f}')
+axes[0].set_title('Distribution of Aggregate Ratings', fontweight='bold')
+axes[0].set_xlabel('Rating')
+axes[0].set_ylabel('Number of Restaurants')
+axes[0].legend()
+
+# Bar chart of rating ranges
+range_colors = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#27ae60']
+bars = axes[1].bar(rating_range_counts.index.astype(str), rating_range_counts.values,
+                   color=range_colors, edgecolor='white', linewidth=1.5)
+axes[1].set_title('Restaurants by Rating Range', fontweight='bold')
+axes[1].set_xlabel('Rating Range')
+axes[1].set_ylabel('Number of Restaurants')
+for bar, val in zip(bars, rating_range_counts.values):
+    axes[1].text(bar.get_x() + bar.get_width()/2, bar.get_height() + 10,
+                 str(val), ha='center', va='bottom', fontweight='bold')
+
+plt.tight_layout()
+plt.savefig('L2_T1_Ratings.png', dpi=150, bbox_inches='tight')
+plt.show()
+print('\nChart saved as L2_T1_Ratings.png')
+
+Output:
+=== Rating Distribution ===
+0-1: 0 restaurants
+1-2: 10 restaurants
+2-3: 1891 restaurants
+3-4: 4388 restaurants
+4-5: 1114 restaurants
+
+Most Common Rating Range: 3-4
+Average Number of Votes: 156.91
+
+<Figure size 1400x600 with 2 Axes>
+[Plot saved as: Level2_cell3_plot1.png]
+
+Chart saved as L2_T1_Ratings.png
+
+
+============================================================
+Cell 4 Code:
+
+# Only keep multi-cuisine restaurants
+combo_df = df[df['Cuisines'].str.contains(',', na=False)].copy()
+
+# Count combinations
+combo_counts = combo_df['Cuisines'].value_counts()
+top10_combos = combo_counts.head(10)
+
+print('=== Top 10 Most Common Cuisine Combinations ===')
+for i, (combo, cnt) in enumerate(top10_combos.items(), 1):
+    print(f'{i}. {combo}: {cnt}')
+
+# Average rating per top combo
+rated_combo = df[df['Aggregate rating'] > 0]
+combo_ratings = rated_combo.groupby('Cuisines')['Aggregate rating'].agg(['mean', 'count'])
+combo_ratings = combo_ratings[combo_ratings['count'] >= 5].sort_values('mean', ascending=False)
+
+print(f'\n=== Top 10 Cuisine Combos by Average Rating (min 5 restaurants) ===')
+top_rated_combos = combo_ratings.head(10)
+for combo, row in top_rated_combos.iterrows():
+    print(f'{combo}: Avg={row["mean"]:.2f}, Count={int(row["count"])}')
+
+# Visualization
+fig, axes = plt.subplots(2, 1, figsize=(14, 12))
+
+# Top 10 Most Common Combos
+short_labels = [c[:40] + '...' if len(c) > 40 else c for c in top10_combos.index]
+axes[0].barh(range(len(short_labels)), top10_combos.values, color='#3498db', edgecolor='white')
+axes[0].set_yticks(range(len(short_labels)))
+axes[0].set_yticklabels(short_labels[::-1][::-1])
+axes[0].invert_yaxis()
+axes[0].set_title('Top 10 Most Common Cuisine Combinations', fontweight='bold')
+axes[0].set_xlabel('Number of Restaurants')
+
+# Top rated combos
+top_r = combo_ratings.head(10)
+short_labels2 = [c[:40] + '...' if len(c) > 40 else c for c in top_r.index]
+axes[1].barh(range(len(short_labels2)), top_r['mean'].values, color='#2ecc71', edgecolor='white')
+axes[1].set_yticks(range(len(short_labels2)))
+axes[1].set_yticklabels(short_labels2[::-1][::-1])
+axes[1].invert_yaxis()
+axes[1].set_title('Top 10 Cuisine Combos by Average Rating', fontweight='bold')
+axes[1].set_xlabel('Average Rating')
+axes[1].set_xlim(3.5, 5.2)
+
+plt.tight_layout()
+plt.savefig('L2_T2_Cuisine_Combos.png', dpi=150, bbox_inches='tight')
+plt.show()
+print('\nChart saved as L2_T2_Cuisine_Combos.png')
+
+Output:
+=== Top 10 Most Common Cuisine Combinations ===
+1. North Indian, Chinese: 511
+2. North Indian, Mughlai: 334
+3. North Indian, Mughlai, Chinese: 197
+4. Bakery, Desserts: 170
+5. Pizza, Fast Food: 131
+6. Chinese, Fast Food: 118
+7. Mithai, Street Food: 116
+8. Bakery, Fast Food: 108
+9. Chinese, North Indian: 105
+10. Ice Cream, Desserts: 83
+
+=== Top 10 Cuisine Combos by Average Rating (min 5 restaurants) ===
+North Indian, European, Mediterranean: Avg=4.46, Count=5
+Burger: Avg=4.45, Count=6
+Modern Indian: Avg=4.35, Count=11
+Indian: Avg=4.25, Count=18
+Brazilian: Avg=4.24, Count=7
+International: Avg=4.23, Count=6
+Italian, Pizza, Sandwich: Avg=4.22, Count=5
+Steak: Avg=4.19, Count=7
+French: Avg=4.19, Count=7
+Cafe, Bakery, Desserts: Avg=4.17, Count=6
+
+<Figure size 1400x1200 with 2 Axes>
+[Plot saved as: Level2_cell4_plot2.png]
+
+Chart saved as L2_T2_Cuisine_Combos.png
+
+
+============================================================
+Cell 5 Code:
+from matplotlib.colors import Normalize
+
+geo_df = df.dropna(subset=['Latitude', 'Longitude']).copy()
+geo_df = geo_df[(geo_df['Latitude'] != 0) & (geo_df['Longitude'] != 0)]
+print(f'Restaurants with valid coordinates: {len(geo_df)}')
+
+city_agg = geo_df.groupby('City').agg(
+    Lat=('Latitude', 'mean'),
+    Lon=('Longitude', 'mean'),
+    Count=('Restaurant Name', 'count'),
+    AvgRating=('Aggregate rating', lambda x: x[x > 0].mean()),
+).dropna().reset_index()
+
+fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+
+norm = Normalize(vmin=2.5, vmax=5.0)
+cmap = plt.cm.RdYlGn
+size_scale = lambda c: np.clip(np.log1p(c) * 20, 20, 1200)
+
+# ── Plot 1: Global View ────────────────────────────────────────────────────
+sc = axes[0].scatter(
+    city_agg['Lon'], city_agg['Lat'],
+    s=size_scale(city_agg['Count']),
+    c=city_agg['AvgRating'],
+    cmap=cmap, norm=norm,
+    alpha=0.8, edgecolors='white', linewidths=0.5
+)
+plt.colorbar(sc, ax=axes[0], label='Avg Rating')
+
+for _, row in city_agg.nlargest(8, 'Count').iterrows():
+    axes[0].annotate(row['City'], xy=(row['Lon'], row['Lat']),
+                     xytext=(6, 4), textcoords='offset points',
+                     fontsize=7.5, fontweight='bold',
+                     bbox=dict(boxstyle='round,pad=0.2', fc='white', alpha=0.6, ec='none'))
+
+axes[0].set_title('Global Restaurant Distribution\nBubble Size = Count  |  Color = Avg Rating',
+                  fontweight='bold', fontsize=12)
+axes[0].set_xlabel('Longitude')
+axes[0].set_ylabel('Latitude')
+axes[0].set_facecolor('#EFF6FF')
+axes[0].grid(True, alpha=0.3)
+
+for count, label in [(20, '20'), (200, '200'), (1000, '1,000'), (5000, '5,000+')]:
+    axes[0].scatter([], [], s=size_scale(count), c='steelblue',
+                    alpha=0.7, edgecolors='white', linewidths=0.4, label=label)
+axes[0].legend(title='No. of Restaurants', loc='lower left', fontsize=8, title_fontsize=8)
+
+# ── Plot 2: India Zoom ─────────────────────────────────────────────────────
+india = city_agg[
+    (city_agg['Lon'] >= 65) & (city_agg['Lon'] <= 98) &
+    (city_agg['Lat'] >= 7)  & (city_agg['Lat'] <= 38)
+]
+
+sc2 = axes[1].scatter(
+    india['Lon'], india['Lat'],
+    s=size_scale(india['Count']),
+    c=india['AvgRating'],
+    cmap=cmap, norm=norm,
+    alpha=0.85, edgecolors='white', linewidths=0.5
+)
+plt.colorbar(sc2, ax=axes[1], label='Avg Rating')
+
+for _, row in india.iterrows():
+    axes[1].annotate(row['City'], xy=(row['Lon'], row['Lat']),
+                     xytext=(5, 3), textcoords='offset points',
+                     fontsize=6.5,
+                     bbox=dict(boxstyle='round,pad=0.15', fc='white', alpha=0.5, ec='none'))
+
+axes[1].set_title('India — Restaurant Clusters (Zoomed)\nBubble Size = Count  |  Color = Avg Rating',
+                  fontweight='bold', fontsize=12)
+axes[1].set_xlabel('Longitude')
+axes[1].set_ylabel('Latitude')
+axes[1].set_facecolor('#EFF6FF')
+axes[1].grid(True, alpha=0.3)
+axes[1].set_xlim(66, 97)
+axes[1].set_ylim(8, 37)
+
+plt.suptitle('Level 2 — Task 3: Geographic Analysis of Restaurants',
+             fontsize=14, fontweight='bold', y=1.01)
+
+plt.tight_layout()
+plt.savefig('L2_T3_Geographic.png', dpi=150, bbox_inches='tight')
+plt.show()
+print('\nChart saved as L2_T3_Geographic.png')
+
+print('\n=== Restaurant Clusters by Country Code ===')
+print(geo_df['Country Code'].value_counts().head(10).to_string())
+
+Output:
+Restaurants with valid coordinates: 9052
+
+<Figure size 1600x700 with 4 Axes>
+[Plot saved as: Level2_cell5_plot3.png]
+
+Chart saved as L2_T3_Geographic.png
+
+=== Restaurant Clusters by Country Code ===
+Country Code
+1      8156
+216     434
+215      80
+30       60
+189      60
+214      60
+148      39
+208      34
+14       24
+162      22
+
+
+============================================================
+Cell 6 Code:
+
+# Restaurant chains = same name appearing more than once
+name_counts = df['Restaurant Name'].value_counts()
+chains = name_counts[name_counts > 1]
+
+print(f'=== Restaurant Chain Analysis ===')
+print(f'Total unique restaurant names: {name_counts.shape[0]}')
+print(f'Number of chains (appearing >1 time): {len(chains)}')
+print(f'Total chain outlets: {chains.sum()}')
+print(f'\nTop 15 Chains by Number of Outlets:')
+print(chains.head(15).to_string())
+
+# Ratings and Votes analysis for top chains
+top_chain_names = chains.head(15).index
+chain_df = df[df['Restaurant Name'].isin(top_chain_names)]
+chain_analysis = chain_df.groupby('Restaurant Name').agg(
+    Outlets=('Restaurant Name', 'count'),
+    Avg_Rating=('Aggregate rating', lambda x: x[x > 0].mean()),
+    Total_Votes=('Votes', 'sum'),
+    Avg_Votes=('Votes', 'mean')
+).sort_values('Outlets', ascending=False)
+
+print('\n=== Top Chain Statistics ===')
+print(chain_analysis.round(2).to_string())
+
+# Visualization
+fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+
+# Top chains by outlets
+top15 = chain_analysis.head(15).sort_values('Outlets')
+axes[0].barh(top15.index, top15['Outlets'], color='#3498db', edgecolor='white')
+axes[0].set_title('Top 15 Restaurant Chains by Outlets', fontweight='bold')
+axes[0].set_xlabel('Number of Outlets')
+
+# Avg Rating of top chains
+top15_rated = chain_analysis.dropna(subset=['Avg_Rating']).sort_values('Avg_Rating', ascending=True).tail(15)
+colors_rated = ['#e74c3c' if r < 3.5 else '#f1c40f' if r < 4 else '#2ecc71'
+                for r in top15_rated['Avg_Rating']]
+axes[1].barh(top15_rated.index, top15_rated['Avg_Rating'], color=colors_rated, edgecolor='white')
+axes[1].set_title('Top 15 Chains by Average Rating', fontweight='bold')
+axes[1].set_xlabel('Average Rating')
+axes[1].set_xlim(0, 5.5)
+for i, (val, name) in enumerate(zip(top15_rated['Avg_Rating'], top15_rated.index)):
+    axes[1].text(val + 0.05, i, f'{val:.2f}', va='center', fontsize=9)
+
+plt.tight_layout()
+plt.savefig('L2_T4_Chains.png', dpi=150, bbox_inches='tight')
+plt.show()
+print('\nChart saved as L2_T4_Chains.png')
+
+Output:
+=== Restaurant Chain Analysis ===
+Total unique restaurant names: 7446
+Number of chains (appearing >1 time): 734
+Total chain outlets: 2839
+
+Top 15 Chains by Number of Outlets:
+Restaurant Name
+Cafe Coffee Day     83
+Domino's Pizza      79
+Subway              63
+Green Chick Chop    51
+McDonald's          48
+Keventers           34
+Pizza Hut           30
+Giani               29
+Baskin Robbins      28
+Barbeque Nation     26
+Dunkin' Donuts      22
+Barista             22
+Giani's             22
+Pind Balluchi       20
+Costa Coffee        20
+
+=== Top Chain Statistics ===
+                  Outlets  Avg_Rating  Total_Votes  Avg_Votes
+Restaurant Name                                              
+Cafe Coffee Day        83        3.00         2428      29.25
+Domino's Pizza         79        2.93         6643      84.09
+Subway                 63        3.00         6124      97.21
+Green Chick Chop       51        3.10          964      18.90
+McDonald's             48        3.41         5291     110.23
+Keventers              34        3.37         1263      37.15
+Pizza Hut              30        3.43         4961     165.37
+Giani                  29        3.25          854      29.45
+Baskin Robbins         28        3.26          428      15.29
+Barbeque Nation        26        4.35        28142    1082.38
+Barista                22        3.22          815      37.05
+Giani's                22        3.40         1150      52.27
+Dunkin' Donuts         22        3.63         5974     271.55
+Costa Coffee           20        3.45          861      43.05
+Pind Balluchi          20        2.92         5582     279.10
+
+<Figure size 1600x700 with 2 Axes>
+[Plot saved as: Level2_cell6_plot4.png]
+
+Chart saved as L2_T4_Chains.png
+
